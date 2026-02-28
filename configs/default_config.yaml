@@ -1,0 +1,162 @@
+# EIS默认配置文件
+
+# 全局配置
+global:
+  fps: 30
+  max_delay_frames: 125  # 最大延迟帧数（5秒@25fps）
+  resolution: [1920, 1080]  # [width, height]
+  use_gpu: false
+  verbose: true
+
+# 运动计算模块配置
+motion_calc:
+  algorithm: "ORB"  # 可选: ORB, SIFT, SURF, BRIEF, KLT, LK, Farneback
+  max_features: 1000
+  feature_quality: 0.01
+  min_distance: 7
+
+  # ORB参数
+  orb:
+    nfeatures: 1000
+    scaleFactor: 1.2
+    nlevels: 8
+    edgeThreshold: 31
+    firstLevel: 0
+    WTA_K: 2
+    scoreType: 0
+    patchSize: 31
+    fastThreshold: 20
+
+  # SIFT参数
+  sift:
+    nfeatures: 0
+    nOctaveLayers: 3
+    contrastThreshold: 0.04
+    edgeThreshold: 10
+    sigma: 1.6
+
+  # KLT光流参数
+  klt:
+    maxCorners: 1000
+    qualityLevel: 0.01
+    minDistance: 7
+    blockSize: 7
+    winSize: [15, 15]
+    maxLevel: 3
+    criteria_count: 30
+    criteria_eps: 0.01
+
+  # Farneback稠密光流参数
+  farneback:
+    pyr_scale: 0.5
+    levels: 3
+    winsize: 15
+    iterations: 3
+    poly_n: 5
+    poly_sigma: 1.2
+    flags: 0
+
+# 运动估计模块配置
+motion_est:
+  algorithm: "Kalman"  # 可选: Kalman, Gaussian, Median, SlidingWindow, Bezier, Spline
+
+  # 卡尔曼滤波参数
+  kalman:
+    process_noise: 0.01
+    measurement_noise: 0.1
+    initial_error: 1.0
+
+  # 高斯滤波参数
+  gaussian:
+    sigma: 2.0
+    window_size: 5
+
+  # 中值滤波参数
+  median:
+    window_size: 5
+
+  # 滑动窗口参数
+  sliding_window:
+    window_size: 10
+
+  # 贝塞尔曲线参数
+  bezier:
+    control_points: 5
+
+  # 样条插值参数
+  spline:
+    smoothing_factor: 0.0
+    order: 3
+
+# 运动补偿模块配置
+motion_comp:
+  algorithm: "Affine"  # 可选: Affine, Homography, Rigid
+  interpolation: "Bilinear"  # 可选: Bilinear, Bicubic, Nearest
+
+  # 仿射变换参数
+  affine:
+    border_mode: "reflect"  # 可选: constant, reflect, replicate, wrap
+    border_value: 0
+
+  # 透视变换参数
+  homography:
+    ransac_threshold: 3.0
+    max_iters: 2000
+    confidence: 0.995
+
+# 边缘处理模块配置
+edge_proc:
+  enabled: true
+  core_region_ratio: 0.85  # 核心区域占比（≥0.8）
+  interpolation: "Bicubic"  # 可选: Bilinear, Bicubic, Nearest
+  crop_mode: "center"  # 可选: center, dynamic
+  min_content_ratio: 0.95  # 核心区域内容保留率
+
+# 数据存储配置
+data_storage:
+  format: "pickle"  # 可选: pickle, json, h5
+  cache_size: 1000
+  output_dir: "./data_output"
+
+# 性能评估配置
+evaluation:
+  enabled: false
+  save_intermediate: true
+  output_format: "HTML"  # 可选: CSV, HTML, JSON
+
+  # 运动计算精度阈值
+  motion_calc_thresholds:
+    fundamental_matrix_error: 1.0  # 像素
+    reprojection_error: 2.0  # 像素
+    matching_accuracy: 0.9  # 90%
+
+  # 运动估计精度阈值
+  motion_est_thresholds:
+    separation_f1: 0.9
+    trajectory_translation_error: 1.0  # 像素
+    trajectory_rotation_error: 0.5  # 度
+    interference_residual: 0.05  # 5%
+
+  # 运动补偿精度阈值
+  motion_comp_thresholds:
+    frame_offset_std: 1.5  # 像素
+    distortion_index: 0.05
+    core_region_retention: 0.95
+
+  # 效率评估
+  efficiency:
+    max_total_time: 33.0  # ms
+    max_module_time: 20.0  # ms
+    max_interaction_time: 2.0  # ms
+
+  # 资源占用评估
+  resources:
+    max_memory: 2000  # MB
+    max_cpu: 80  # %
+    max_gpu: 90  # %
+
+# 日志配置
+logging:
+  level: "INFO"  # 可选: DEBUG, INFO, WARNING, ERROR
+  file: "./logs/eis.log"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
